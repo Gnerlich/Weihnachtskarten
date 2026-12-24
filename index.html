@@ -267,6 +267,23 @@ body[data-zeit=tag]:not(.anfang) main{background:rgba(232,243,248,.9)}
 @media(min-width:620px){body:not(.anfang):not(.spielt) main{margin-top:20px;border-radius:8px}}
 .adresse{text-align:center;font-weight:700;font-size:clamp(14px,4.2vw,18px);overflow-wrap:anywhere}
 .einladen .qr{width:min(300px,72vw,62vh)}.seite .einladen{padding:0;background:none}
+
+/* Immer ein Weg zurück */
+.oben{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;margin-bottom:-6px}
+.zurueck{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 16px 8px 10px;background:#fbf5e6;color:#1c2438;font-size:18px}
+.zurueck:hover{background:#fff}.zurueck svg{width:20px;height:20px;flex:none}
+.oben .hilfe{position:static;flex:none}
+.ichbins{font-weight:700;text-align:right;line-height:1.15;overflow-wrap:anywhere}
+main h2:first-of-type,main h2.mitte:first-of-type{padding-left:0;padding-right:0}
+main{padding-top:max(14px,env(safe-area-inset-top))}body.anfang main{padding-top:max(28px,env(safe-area-inset-top))}
+.warnung{margin-top:0!important}
+.seite .klein{font-size:16px;color:#4b566b;margin-top:-8px}
+button.gruen{background:#1f5a4a}button.gruen:hover{background:#17463a}
+body.spielt .oben{position:sticky;top:0;z-index:3;margin:-14px -20px -6px;padding:7px 20px;background:rgba(15,27,52,.94);animation:none!important}
+body.spielt[data-zeit=tag] .oben{background:rgba(232,243,248,.95)}
+html{scroll-padding-top:70px}.bild{scroll-margin-top:66px}
+@media(max-width:350px){body.spielt .oben{margin-inline:-14px;padding-inline:14px}}
+@media(max-height:620px){body.spielt .oben{padding-block:4px}body.spielt .zurueck{min-height:44px;font-size:16px}}
 </style>
 </head>
 <body data-zeit="nacht" data-ort="alle">
@@ -2957,7 +2974,8 @@ function zeigen(hoch){
  $('meta[name=theme-color]').content=s==='loesung'?'#bfdbe6':'#14233f';wind=S.g||s!=='start'?1.9:1.3;
  const band=$('.band'),x=band?band.scrollLeft:0;
  const inhalt=s==='start'?start():s==='wer'&&!p?werBistDu():s==='symbol'?symbole():s==='story'?story():s==='lehre'?lehre():s==='runde'?runde():s==='ankunft'?ankunft():s==='akte'?akte():s==='wer'?verdaechtige():s==='loesung'?loesung():tatort();
- app.innerHTML=(s==='start'||s==='lehre'||p&&F&&S.bereit&&seite==='spiel'?'':`<button class="hilfe" data-a="hilfe" data-v="${s}" aria-label="Hilfe">?</button>`)+inhalt;
+ const spielt=p&&S.bereit&&seite==='spiel';
+ app.innerHTML=(s==='start'?'':`<div class="oben"><button class="zurueck" data-a="zurueck" data-v="${s}">${PFEIL.replace('<svg','<svg style="transform:scaleX(-1)"')}${spielt?'Spieler wechseln':'Zurück'}</button>${spielt?`<span class="ichbins">${p.name}</span>`:s==='lehre'?'':`<button class="hilfe" data-a="hilfe" data-v="${s}" aria-label="Hilfe">?</button>`}</div>`)+inhalt;
  const nav=!!F&&S.bereit&&seite!=='lehre'&&seite!=='story';leiste.hidden=!nav;document.body.classList.toggle('spielt',nav);
  if(nav){const n=Object.keys(S.funde).length;leiste.innerHTML=naechster(n)+[['tat','Tatort'],['akte','Akte',n>=NOETIG&&!S.notiz._gelesen&&S.p!==F.dieb],['wer','Verdacht'],['hilfe','Hilfe']].map(([k,t,neu])=>`<button data-a="${k==='hilfe'?'hilfe':'tab'}" data-v="${k==='hilfe'?S.tab:k}" ${S.tab===k&&seite==='spiel'?'aria-current="page"':''}>${t}${neu?'<span class="neu" role="img" aria-label="neu"></span>':''}</button>`).join('');}
  const b=$('.band');if(b){b.scrollLeft=hoch||!x?S.wo*b.clientWidth:x;b.addEventListener('scroll',merkFolie,{passive:true});}
@@ -2970,7 +2988,7 @@ function naechster(n){const rest=NOETIG-n,dieb=S.p===F.dieb;if(S.geloest)return'
 const fehler=()=>meldung?`<p class="fehler" role="alert">${esc(meldung)}</p>`:'';
 function start(){return`<div class="lesbar"><h1>Der Plätzchen&shy;dieb</h1><p class="gr">Draußen tobt der Schneesturm, drinnen ist die Plätzchendose leer. Keiner kam rein, keiner kam raus. Wer von euch war es?</p></div><button class="riesig" data-a="los">Los geht's</button>`;}
 function werBistDu(){const kachel=(g,p)=>`<button data-a="ichbin" data-g="${g}" data-v="${p.id}" class="${FIG[p.id].paar?'doppelt':''}"><span class="rund">${kopf(p.id)}</span>${p.name}</button>`;
- return`<h2>Wer bist du?</h2><p>Tippe auf deine Figur.</p>${GKEYS.map(g=>`<h3>${GRUPPEN[g].name}</h3><div class="leute">${grosse(g).filter(p=>!BEIDE.includes(p.id)).map(p=>kachel(g,p)).join('')}</div>`).join('')}<h3>In beiden Runden dabei</h3><div class="leute">${BEIDE.map(b=>kachel('mama',GRUPPEN.mama.personen.find(p=>p.id===b))).join('')}</div>`;}
+ return`<h2>Wer bist du?</h2><p>Tippe auf deine Figur.</p>${GKEYS.map(g=>`<h3>${GRUPPEN[g].name}</h3><div class="leute">${grosse(g).filter(p=>!BEIDE.includes(p.id)).map(p=>kachel(g,p)).join('')}</div>`).join('')}<h3>In beiden Runden dabei</h3><div class="leute">${BEIDE.map(b=>kachel('mama',GRUPPEN.mama.personen.find(p=>p.id===b))).join('')}</div><button class="link" data-a="neu">Alles neu starten</button>`;}
 function symbole(){return`<h2>Servus ${fast.p.name}!</h2><p>Welches Bild ist auf ${fast.p.plural?'eurer':'deiner'} Weihnachtskarte? Tippe es an.</p>${fehler()}<div class="symbole">${Object.keys(SYMBOL).map(k=>`<button data-a="symbol" data-v="${k}">${svg('0 -6 100 106',SYMBOL[k][1]())}<span>${SYMBOL[k][0]}</span></button>`).join('')}</div><button class="link" data-a="raus">Zurück zur Auswahl</button>`;}
 function story(){const G=GRUPPEN[S.g];return`<p class="gr"><b>${G.name}</b></p><h2 class="titel">${G.fall}</h2><div class="panel story">${G.intro.map(t=>`<p>${t}</p>`).join('')}</div><button class="riesig" data-a="gelesen">Weiter</button>`;}
 function lehre(){const A=LEHRE(),q=A[schritt];return`<div class="lehre"><p class="leise">So geht das Spiel, ${schritt+1} von ${A.length}</p><div class="lehrbild">${q.b}</div><h2>${q.t}</h2><p class="gr">${q.x}</p></div><div class="punkte" aria-hidden="true">${A.map((_,i)=>`<i class="${i===schritt?'an':''}"></i>`).join('')}</div><div class="zwei-sp">${schritt?'<button class="zwei" data-a="lehrzu">Zurück</button>':'<button class="zwei" data-a="lehrende">Kenne ich schon</button>'}<button data-a="lehrauf">${schritt<A.length-1?'Weiter':'Alles klar!'}</button></div>`;}
@@ -3022,7 +3040,11 @@ const HILFE={
 const ALT=!lupe.showModal;if(ALT)lupe.classList.add('alt');
 let imVerlauf=false;function lupeZeigen(){try{history.pushState({lupe:1},'');imVerlauf=true;}catch(e){}if(!ALT)return lupe.showModal();lupe.setAttribute('open','');document.body.style.overflow='hidden';}
 function lupeZu(){if(!ALT)return lupe.close();if(!lupe.hasAttribute('open'))return;lupe.removeAttribute('open');document.body.style.overflow='';lupe.dispatchEvent(new Event('close'));}
-function hilfeAuf(s){const h=s==='wer'&&!S.p?['Wer bist du?','Suche deinen Namen und tippe auf deine Figur.']:HILFE[s]||HILFE.tat;lupe.dataset.d='';lupe.innerHTML=`<div class="seite flach"><h3>${h[0]}</h3><p class="gr">${h[1]}</p>${S.p?`<details><summary>Die Regeln</summary>${REGELN}</details>`:''}${S.p&&F&&S.bereit?'<button class="zwei" data-a="lehrstart">Einführung noch einmal zeigen</button>':''}<button data-a="zu">Verstanden</button></div>`;lupeZeigen();}
+// Von überall zurück zum Anfang
+function wechselAuf(){lupe.dataset.d='';const p=person();lupe.innerHTML=`<div class="seite flach"><h3>Was möchtest du tun?</h3><button data-a="zu">Weiterspielen als ${p.name}</button><button class="gruen" data-a="raus">Anderen Spieler auswählen</button><p class="klein">Der Stand von ${p.name} bleibt gespeichert.</p>${BEIDE.includes(S.p)?'<button class="zwei" data-a="wechsel">Andere Runde spielen</button>':''}<button class="zwei" data-a="neu">Alles neu starten</button><p class="klein">Löscht Hinweise, Notizen und Verdacht von allen auf diesem Handy.</p></div>`;if(!lupe.hasAttribute('open'))lupeZeigen();}
+function neuAuf(){lupe.dataset.d='';lupe.innerHTML=`<div class="seite flach"><h3>Wirklich alles neu starten?</h3><p>Alle Hinweise, Notizen und Verdächtigungen auf diesem Handy werden gelöscht. Andere Handys sind nicht betroffen.</p><button data-a="neuja">Ja, von vorne anfangen</button><button class="zwei" data-a="zu">Nein, zurück</button></div>`;if(!lupe.hasAttribute('open'))lupeZeigen();}
+function allesLoeschen(){try{Object.keys(localStorage).filter(k=>k.startsWith('plaetzchendieb')).forEach(k=>localStorage.removeItem(k));}catch(e){}}
+function hilfeAuf(s){const h=s==='wer'&&!S.p?['Wer bist du?','Suche deinen Namen und tippe auf deine Figur.']:HILFE[s]||HILFE.tat;lupe.dataset.d='';lupe.innerHTML=`<div class="seite flach"><h3>${h[0]}</h3><p class="gr">${h[1]}</p>${S.p?`<details><summary>Die Regeln</summary>${REGELN}</details>`:''}${S.p&&F&&S.bereit?'<button class="zwei" data-a="lehrstart">Einführung noch einmal zeigen</button><button class="zwei" data-a="wechselauf">Spieler wechseln oder neu starten</button>':''}<button data-a="zu">Verstanden</button></div>`;lupeZeigen();}
 
 document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();const d=new FormData(e.target);
  if(f==='wort'){if(norm(d.get('w'))!==norm(AUFLOESUNGSCODE)){meldung='Der Code stimmt noch nicht. Frag Christian.';return zeigen();}meldung='';trommel();}
@@ -3035,19 +3057,30 @@ lupe.addEventListener('close',()=>{if(imVerlauf){imVerlauf=false;try{history.bac
 const halt=()=>{const y=scrollY;zeigen();scrollTo(0,y);};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b){const x=e.target.closest('.bild');if(x){x.classList.remove('zeigalle');void x.offsetWidth;x.classList.add('zeigalle');clearTimeout(blinkT);blinkT=setTimeout(()=>x.classList.remove('zeigalle'),1600);}return;}const a=b.dataset.a,v=b.dataset.v;
  if(a==='hilfe')hilfeAuf(v);
+ if(a==='zurueck'){meldung='';
+  if(person()&&S.bereit&&seite==='spiel')return wechselAuf();
+  if(v==='wer')seite='start';
+  else if(v==='symbol'||v==='runde'){fast=null;S={p:null,g:null,...LEER};seite='wer';}
+  else if(v==='story'){sichern();S={p:null,g:null,...LEER};seite='wer';}
+  else if(v==='lehre'){if(schritt)schritt--;else seite=S.bereit?'spiel':'story';}
+  else{offen=false;gewarnt=false;tipps=false;seite='story';}
+  return zeigen(true);}
+ if(a==='neu')return neuAuf();
+ if(a==='wechselauf')return wechselAuf();
+ if(a==='neuja'){lupeZu();allesLoeschen();fast=null;offen=false;tipps=false;gewarnt=false;meldung='';schritt=0;S={p:null,g:null,...JSON.parse(JSON.stringify(LEER))};seite='start';zeigen(true);allesLoeschen();return;}
  if(a==='los'){seite='wer';zeigen(true);}
  if(a==='ichbin'){fast={g:b.dataset.g,p:GRUPPEN[b.dataset.g].personen.find(p=>p.id===v)};meldung='';seite='symbol';zeigen(true);}
  if(a==='symbol'){if(fast.p.symbol!==v){meldung='Das ist nicht das richtige Bild. Schau noch einmal auf die Karte.';return zeigen(true);}
   meldung='';const {p,g}=fast;gewarnt=false;if(BEIDE.includes(p.id)){seite='runde';return zeigen(true);}fast=null;laden(p.id,g);seite=S.bereit?'spiel':'story';zeigen(true);}
  if(a==='runde'){gewarnt=false;const wer=fast?fast.p.id:'christian';fast=null;laden(wer,v);seite=S.bereit?'spiel':'story';zeigen(true);}
  if(a==='qr'){lupe.dataset.d='';lupe.innerHTML=`<div class="seite flach">${einladen()}<button data-a="zu">Fertig</button></div>`;lupeZeigen();}
- if(a==='wechsel'){sichern();fast={p:person(),g:S.g};S={p:null,g:null,...LEER};offen=false;seite='runde';zeigen(true);}
+ if(a==='wechsel'){lupeZu();sichern();fast={p:person(),g:S.g};S={p:null,g:null,...LEER};offen=false;seite='runde';zeigen(true);}
  if(a==='gelesen'){if(!S.gelernt){seite='lehre';schritt=0;}else seite='spiel';zeigen(true);}
  if(a==='lehrstart'){lupeZu();seite='lehre';schritt=0;zeigen(true);}
  if(a==='lehrzu'){schritt--;zeigen(true);}
  if(a==='lehrauf'&&schritt<LEHRE().length-1){schritt++;zeigen(true);}
  else if(a==='lehrauf'||a==='lehrende'){S.gelernt=true;schreib(KEY+':gelernt:'+S.p,1);seite='spiel';zeigen(true);}
- if(a==='raus'||a==='weitergeben'){sichern();meldung='';offen=false;tipps=false;fast=null;S={p:null,g:null,...LEER};seite='wer';zeigen(true);}
+ if(a==='raus'||a==='weitergeben'){lupeZu();gewarnt=false;sichern();meldung='';offen=false;tipps=false;fast=null;S={p:null,g:null,...LEER};seite='wer';zeigen(true);}
  if(a==='dose'){const zu=offen;offen=!offen;tipps=false;b.classList.toggle('auf',offen);setTimeout(halt,ruhig()?0:zu?350:750);}
  if(a==='tipps'){tipps=!tipps;halt();}
  if(a==='warnok'){gewarnt=true;offen=false;zeigen(true);setTimeout(()=>{const d=$('.dose');if(!d||offen)return;offen=true;d.classList.add('auf');setTimeout(halt,ruhig()?0:750);},ruhig()?0:500);}
